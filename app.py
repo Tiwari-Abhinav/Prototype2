@@ -4,13 +4,18 @@ from flask import Flask, request, jsonify, render_template
 # Initialize the Flask application
 app = Flask(__name__)
 
-# The path for uploading files
-UPLOAD_FOLDER = 'uploads'
-# Create the uploads folder if it doesn't exist
-if not os.path.exists(UPLOAD_FOLDER):
-    os.makedirs(UPLOAD_FOLDER)
+# --- Define separate folders for teacher and student data ---
+TEACHER_FOLDER = 'uploads'
+STUDENT_FOLDER = 'data'
 
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+# Create the teacher uploads folder if it doesn't exist
+if not os.path.exists(TEACHER_FOLDER):
+    os.makedirs(TEACHER_FOLDER)
+
+# Create the student data folder if it doesn't exist
+if not os.path.exists(STUDENT_FOLDER):
+    os.makedirs(STUDENT_FOLDER)
+
 
 # --- Routes to Serve Your HTML Pages ---
 
@@ -43,12 +48,12 @@ def submit_teacher():
 
         if image:
             # Save the image to the 'uploads' folder
-            image_path = os.path.join(app.config['UPLOAD_FOLDER'], image.filename)
+            image_path = os.path.join(TEACHER_FOLDER, image.filename)
             image.save(image_path)
 
-            # Save the text data into a .txt file with the same name
+            # Save the text data into a .txt file in the same folder
             info_filename = os.path.splitext(image.filename)[0] + '.txt'
-            info_path = os.path.join(app.config['UPLOAD_FOLDER'], info_filename)
+            info_path = os.path.join(TEACHER_FOLDER, info_filename)
             with open(info_path, 'w') as f:
                 f.write(f"Type: Teacher\n")
                 f.write(f"Name: {name}\n")
@@ -74,13 +79,13 @@ def submit_student():
         image = request.files['studentImage']
 
         if image:
-            # Save the image to the 'uploads' folder
-            image_path = os.path.join(app.config['UPLOAD_FOLDER'], image.filename)
+            # *** MODIFIED: Save the image to the 'data' folder ***
+            image_path = os.path.join(STUDENT_FOLDER, image.filename)
             image.save(image_path)
 
-            # Save the text data into a .txt file with the same name
+            # *** MODIFIED: Save the text data into a .txt file in the 'data' folder ***
             info_filename = os.path.splitext(image.filename)[0] + '.txt'
-            info_path = os.path.join(app.config['UPLOAD_FOLDER'], info_filename)
+            info_path = os.path.join(STUDENT_FOLDER, info_filename)
             with open(info_path, 'w') as f:
                 f.write(f"Type: Student\n")
                 f.write(f"Name: {name}\n")
